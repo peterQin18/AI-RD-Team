@@ -4,3 +4,12 @@ tasks/
 .env
 .env.*
 node_modules/
+
+project.local.json
+*.local.md
+*.local.json
+*.pem
+*.key
+*.p12
+*.jks
+.mcp.json

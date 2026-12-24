@@ -13,6 +13,13 @@ const graph={
  integration:['fe','logic design','integration.md'],review:['tl','integration','review.md'],
  verify:['qa','review','verify.md'],real:['fe','verify','real.md'],
  regression:['qa','real','regression.md'],delivery:['lead','regression','release.md']}
+const privateMode=fs.existsSync('project.local.json') || fs.existsSync('rules.local.md') || fs.existsSync('index.local.json')
+if(privateMode){
+ const {verify}=await import('./project.mjs')
+ verify(process.cwd())
+ check(!['red','mock','design','logic','integration','review','verify','real','regression','delivery'].includes(stage)||['new','change'].includes(cmd),'本工作区仅供分析')
+ for(const d of ['tasks','tasks/'+id])if(fs.existsSync(d))check(!fs.lstatSync(d).isSymbolicLink(),'禁止重定向任务目录')
+}
 const root='tasks/'+id,path=root+'/state.json',keys=Object.keys(graph)
 const words=x=>x.split(' ').filter(Boolean)
 fs.mkdirSync('tasks',{recursive:true})
@@ -58,4 +65,4 @@ if(cmd!=='status'){
  s.events.push({time:new Date().toISOString(),version:s.version,cmd,stage:keys.includes(stage)?stage:undefined,note})
  fs.writeFileSync(path+'.tmp',JSON.stringify(s,null,2));fs.renameSync(path+'.tmp',path)
 }
-console.log(JSON.stringify({dir:dir(),version:s.version,done:Object.keys(s.done),blocked:s.blocked,ready:keys.filter(ready).map(k=>[k,...graph[k]]),complete:!!s.done.delivery},null,2))
+console.log(JSON.stringify({dir:dir(),version:s.version,done:Object.keys(s.done),blocked:s.blocked,ready:keys.filter(k=>ready(k)&&(!privateMode||keys.indexOf(k)<=keys.indexOf("plan"))).map(k=>[k,...graph[k]]),analysisComplete:privateMode&&!!s.done.plan,complete:!!s.done.delivery},null,2))
