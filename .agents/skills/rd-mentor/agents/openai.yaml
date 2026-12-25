@@ -1,0 +1,3 @@
+interface:
+  display_name: "Rd Mentor"
+  short_description: "AI RD Team workflow for rd-mentor requests"

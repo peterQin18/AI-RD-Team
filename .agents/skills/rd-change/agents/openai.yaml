@@ -1,0 +1,3 @@
+interface:
+  display_name: "Rd Change"
+  short_description: "AI RD Team workflow for rd-change requests"
